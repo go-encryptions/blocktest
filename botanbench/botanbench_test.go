@@ -1,6 +1,7 @@
 package botanbench
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -76,6 +77,17 @@ func TestMeasureRefuses(t *testing.T) {
 		if s.err == nil {
 			t.Errorf("%s: no error", name)
 		}
+	}
+}
+
+// A botan that fails to run is reported as such, not as unreadable output.
+func TestMeasureCommandError(t *testing.T) {
+	fake(t, "fail")
+	s := New("A-1.x", 1024)
+	s.measure()
+	var exit *exec.ExitError
+	if !errors.As(s.err, &exit) {
+		t.Fatalf("error = %v", s.err)
 	}
 }
 
