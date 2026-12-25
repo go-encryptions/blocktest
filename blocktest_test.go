@@ -125,7 +125,9 @@ func (b batch) run(dir string, dst, src []byte, f func(dst, src []byte)) {
 	for o := 0; o < len(src); o += 16 {
 		f(dst[o:o+16], src[o:o+16])
 	}
-	if len(src) > 0 && (b.mode == "batch-"+dir || inPlace && b.mode == "batch-inplace-"+dir) {
+	// "batch-enc" and "batch-dec" go wrong out of place only, so that each
+	// comparison of CheckBlocks has a fault no other one sees.
+	if len(src) > 0 && (!inPlace && b.mode == "batch-"+dir || inPlace && b.mode == "batch-inplace-"+dir) {
 		dst[0] ^= 1
 	}
 }
